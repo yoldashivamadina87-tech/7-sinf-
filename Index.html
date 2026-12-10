@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fizika — Interaktiv Simulyatsiyalar va Dars Ishlanmalari</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --c1: #38bdf8;
+      --c2: #34d399;
+      --c3: #fbbf24;
+      --c4: #a78bfa;
+      --c8: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 1.25rem 1.75rem;
+      text-align: center;
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.25);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(15, 23, 42, 0.2);
+      color: #0f172a;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .lesson-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .tag-1 { background: rgba(56, 189, 248, 0.15); color: var(--c1); }
+    .tag-2 { background: rgba(52, 211, 153, 0.15); color: var(--c2); }
+    .tag-3 { background: rgba(251, 191, 36, 0.15); color: var(--c3); }
+    .tag-4 { background: rgba(167, 139, 250, 0.15); color: var(--c4); }
+    .tag-8 { background: rgba(251, 113, 133, 0.15); color: var(--c8); }
+
+    .card h3 {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.35rem;
+    }
+
+    .file-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 0.35rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.7rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-top">FIZIKA VA ASTRONOMIYA • INTERAKTIV PORTAL</div>
+    <h1>Fizika Darslari va Simulyatsiyalar Katalogi</h1>
+    <p>7–8-sinf fizika fanidan choraklar kesimidagi interaktiv simulyatsiyalar, laboratoriya ishlari, BSB/CHSB va nazorat ishlari to‘plami</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Mavzu nomi yoki fayl nomi bo‘yicha qidirish (masalan: tezlik, kuch, nazorat ishi, elektr)..." />
+      </div>
+
+      <div class="tabs" id="filterTabs">
+        <button class="tab-btn active" data-filter="all">Barchasi <span class="tab-count" id="count-all">0</span></button>
+        <button class="tab-btn" data-filter="1-chorak">1-chorak <span class="tab-count" id="count-1">0</span></button>
+        <button class="tab-btn" data-filter="2-chorak">2-chorak <span class="tab-count" id="count-2">0</span></button>
+        <button class="tab-btn" data-filter="3-chorak">3-chorak <span class="tab-count" id="count-3">0</span></button>
+        <button class="tab-btn" data-filter="4-chorak">4-chorak <span class="tab-count" id="count-4">0</span></button>
+        <button class="tab-btn" data-filter="8-sinf">8-sinf / Elektr <span class="tab-count" id="count-8">0</span></button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <span id="showingText">Jami 51 ta dars materiali ko‘rsatilmoqda</span>
+      <span>GitHub Pages • yoldashivamadina87-tech</span>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+    <div class="empty-state" id="emptyState">
+      Hech qanday mos mavzu topilmadi. Boshqa kalit so‘z bilan qidirib ko‘ring.
+    </div>
+  </main>
+
+  <footer>
+    Fizika fanidan interaktiv ta’lim resurslari portali
+  </footer>
+
+  <script>
+    const lessons = [
+      // 1-chorak
+      { title: "01. Energiyaning saqlanishi", file: "01_energiya_saqlanishi (1).html", quarter: "1-chorak", num: "01-dars" },
+      { title: "02. Mexanik quvvat", file: "02_mexanik_quvvat (1).html", quarter: "1-chorak", num: "02-dars" },
+      { title: "03. Laboratoriya ishi: Hisoblash", file: "03_laboratoriya_ish_hisoblash (1).html", quarter: "1-chorak", num: "03-dars" },
+      { title: "04. Quyosh, Yer va Oy", file: "04_quyosh_yer_oy (1).html", quarter: "1-chorak", num: "04-dars" },
+      { title: "05. Quyosh sistemasi", file: "05_quyosh_sistemasi (1).html", quarter: "1-chorak", num: "05-dars" },
+      { title: "06. Koinot", file: "06_koinot (1).html", quarter: "1-chorak", num: "06-dars" },
+      { title: "07. Nazorat ishi — 1 (3-variant)", file: "07_nazorat_ishi_1 (3).html", quarter: "1-chorak", num: "07-dars" },
+      { title: "08. Amaliy ish: Qutb yulduzi", file: "08_amaliy_ish_qutb_yulduzi (1).html", quarter: "1-chorak", num: "08-dars" },
+      { title: "09. Koinotni o‘rganish", file: "09_koinotni_organish (1).html", quarter: "1-chorak", num: "09-dars" },
+      { title: "10. Astronomiya tarixi", file: "10_astranomiya_tarixi (1).html", quarter: "1-chorak", num: "10-dars" },
+      { title: "11. Olamning fizik manzarasi", file: "11_olamning_fizik_manzarasi (1).html", quarter: "1-chorak", num: "11-dars" },
+      { title: "12. Nazorat ishi — 2", file: "12_nazorat_ishi_2 (1).html", quarter: "1-chorak", num: "12-dars" },
+
+      // 2-chorak
+      { title: "01. Fizik hodisalar", file: "01-fizik-hodisalar (1).html", quarter: "2-chorak", num: "01-dars" },
+      { title: "02. Muhim tamoyillar", file: "02-muhim-tamoyillar (1).html", quarter: "2-chorak", num: "02-dars" },
+      { title: "03. Ko‘nikmalar", file: "03-konikmalar (1).html", quarter: "2-chorak", num: "03-dars" },
+      { title: "04. Laboratoriya jihozlari", file: "04-laboratoriya-jihozlari (1).html", quarter: "2-chorak", num: "04-dars" },
+      { title: "05. Texnika xavfsizligi", file: "05-texnika-xavfsizligi (1).html", quarter: "2-chorak", num: "05-dars" },
+      { title: "06. Fizika va texnologiya", file: "06-fizika-va-texnologiya (1).html", quarter: "2-chorak", num: "06-dars" },
+      { title: "07. Nazorat ishi — 1", file: "07-nazorat-ishi-1 (1).html", quarter: "2-chorak", num: "07-dars" },
+      { title: "08. Nima uchun o‘lchash kerak?", file: "08-nima-uchun-olchash (1).html", quarter: "2-chorak", num: "08-dars" },
+      { title: "09. Kattaliklar va XBS", file: "09-kattaliklar-xbs (1).html", quarter: "2-chorak", num: "09-dars" },
+      { title: "10. Uzunlikni o‘lchash", file: "10-uzunlikni-olchash (1).html", quarter: "2-chorak", num: "10-dars" },
+      { title: "11. Yuzani o‘lchash", file: "11-yuzani-olchash (1).html", quarter: "2-chorak", num: "11-dars" },
+      { title: "12. Inson tanasi uzunligi", file: "12-inson-tanasi-uzunligi (1).html", quarter: "2-chorak", num: "12-dars" },
+      { title: "13. Nazorat ishi — 2", file: "13-nazorat-ishi-2 (1).html", quarter: "2-chorak", num: "13-dars" },
+      { title: "13. Xatolar ustida ishlash", file: "13_xatolar_ustida_ishlash (1).html", quarter: "2-chorak", num: "13-dars" },
+      { title: "14. Xatolar ustida ishlash", file: "14-xatolar-ustida-ishlash (1).html", quarter: "2-chorak", num: "14-dars" },
+      { title: "Fizika 7 — 2-chorak yakuniy", file: "fizika_7_2chorak (1).html", quarter: "2-chorak", num: "Yakuniy" },
+
+      // 3-chorak
+      { title: "Fizika — III chorak Simulyatsiyalar", file: "Fizika · III chorak · Simulyatsiyalar.html", quarter: "3-chorak", num: "Umumiy" },
+      { title: "01. Hajm", file: "fizika_1_hajm (1).html", quarter: "3-chorak", num: "01-dars" },
+      { title: "02. Massa", file: "fizika_2_massa (1).html", quarter: "3-chorak", num: "02-dars" },
+      { title: "03. Vaqt", file: "fizika_3_vaqt (1).html", quarter: "3-chorak", num: "03-dars" },
+      { title: "04. Mexanik harakat", file: "fizika_4_mexanik_harakat (1).html", quarter: "3-chorak", num: "04-dars" },
+      { title: "05. Tezlik", file: "fizika_5_tezlik (1).html", quarter: "3-chorak", num: "05-dars" },
+      { title: "06. Tezlikni o‘lchash", file: "fizika_6_tezlikni_olchash (1).html", quarter: "3-chorak", num: "06-dars" },
+      { title: "07. Grafiklar (Fizika 7)", file: "fizika_7_grafiklar (1).html", quarter: "3-chorak", num: "07-dars" },
+      { title: "BSB tayyorlov (7-sinf)", file: "fizika_7_BSB_tayyorlov (1).html", quarter: "3-chorak", num: "BSB" },
+      { title: "CHSB tayyorlov (7-sinf)", file: "fizika_7_CHSB_tayyorlov (1).html", quarter: "3-chorak", num: "CHSB" },
+
+      // 4-chorak
+      { title: "01. Kuchlar", file: "01_kuchlar (1).html", quarter: "4-chorak", num: "01-dars" },
+      { title: "02. Kuch qiymati va yo‘nalishi", file: "02_kuch_qiymati_yonalishi (1).html", quarter: "4-chorak", num: "02-dars" },
+      { title: "03. Gravitatsiya kuchi", file: "03_gravitatsiya_kuchi (1).html", quarter: "4-chorak", num: "03-dars" },
+      { title: "04. Ishqalanish kuchi", file: "04_ishqalanish_kuchi (1).html", quarter: "4-chorak", num: "04-dars" },
+      { title: "05. Havo qarshiligi", file: "05_havo_qarshiligi (1).html", quarter: "4-chorak", num: "05-dars" },
+      { title: "06. Elastiklik kuchi", file: "06_elastiklik_kuchi (1).html", quarter: "4-chorak", num: "06-dars" },
+      { title: "07. Nazorat ishi — 1 (2-variant)", file: "07_nazorat_ishi_1 (2).html", quarter: "4-chorak", num: "07-dars" },
+      { title: "08. Nima uchun o‘lchash kerak?", file: "08-nima-uchun-olchash.html", quarter: "4-chorak", num: "08-dars" },
+      { title: "08. Laboratoriya: Prujina bikrligi", file: "08_laboratoriya_prujina_bikrligi.html", quarter: "4-chorak", num: "08-lab" },
+      { title: "09. Kattaliklar va XBS", file: "09-kattaliklar-xbs.html", quarter: "4-chorak", num: "09-dars" },
+      { title: "09. Mexanik ish", file: "09_mexanik_ish (1).html", quarter: "4-chorak", num: "09-dars" },
+      { title: "10. Uzunlikni o‘lchash", file: "10-uzunlikni-olchash.html", quarter: "4-chorak", num: "10-dars" },
+      { title: "11. Yuzani o‘lchash", file: "11-yuzani-olchash.html", quarter: "4-chorak", num: "11-dars" },
+      { title: "12. Inson tanasi uzunligi", file: "12-inson-tanasi-uzunligi.html", quarter: "4-chorak", num: "12-dars" },
+      { title: "13. Nazorat ishi — 2", file: "13-nazorat-ishi-2.html", quarter: "4-chorak", num: "13-dars" },
+      { title: "14. Xatolar ustida ishlash", file: "14-xatolar-ustida-ishlash.html", quarter: "4-chorak", num: "14-dars" },
+
+      // 8-sinf / Elektr hodisalari
+      { title: "8-sinf: Elektr hodisalar interaktiv", file: "8_sinf_elektr_hodisalar_interaktiv.html", quarter: "8-sinf", num: "8-sinf" },
+      { title: "Elektr zaryad — Dars ishlanmasi", file: "Elektr_zaryad_dars_ishlanmasi.html", quarter: "8-sinf", num: "8-sinf" },
+      { title: "Elektroskop va elektrometr interaktiv", file: "Elektroskop_va_elektrometr_interaktiv.html", quarter: "8-sinf", num: "8-sinf" },
+      { title: "Jismlarning elektrlanishi — Dars ishlanmasi", file: "Jismlarning_elektrlanishi_dars_ishlanmasi.html", quarter: "8-sinf", num: "8-sinf" }
+    ];
+
+    const grid = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const showingText = document.getElementById("showingText");
+    const emptyState = document.getElementById("emptyState");
+
+    let activeFilter = "all";
+
+    function updateCounts() {
+      document.getElementById("count-all").textContent = lessons.length;
+      document.getElementById("count-1").textContent = lessons.filter(l => l.quarter === "1-chorak").length;
+      document.getElementById("count-2").textContent = lessons.filter(l => l.quarter === "2-chorak").length;
+      document.getElementById("count-3").textContent = lessons.filter(l => l.quarter === "3-chorak").length;
+      document.getElementById("count-4").textContent = lessons.filter(l => l.quarter === "4-chorak").length;
+      document.getElementById("count-8").textContent = lessons.filter(l => l.quarter === "8-sinf").length;
+    }
+
+    function getTagClass(quarter) {
+      if (quarter === "1-chorak") return "tag-1";
+      if (quarter === "2-chorak") return "tag-2";
+      if (quarter === "3-chorak") return "tag-3";
+      if (quarter === "4-chorak") return "tag-4";
+      return "tag-8";
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = lessons.filter(item => {
+        const matchesTab = activeFilter === "all" || item.quarter === activeFilter;
+        const matchesSearch = item.title.toLowerCase().includes(q) || item.file.toLowerCase().includes(q);
+        return matchesTab && matchesSearch;
+      });
+
+      grid.innerHTML = "";
+      showingText.textContent = `${filtered.length} ta dars materiali ko‘rsatilmoqda`;
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      } else {
+        emptyState.style.display = "none";
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = encodeURI(item.file);
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="lesson-num">${item.num}</span>
+              <span class="tag ${getTagClass(item.quarter)}">${item.quarter}</span>
+            </div>
+            <h3>${item.title}</h3>
+            <div class="file-name">${item.file}</div>
+          </div>
+          <div class="card-footer">
+            <span>Darsni ochish</span>
+            <span>→</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+
+    updateCounts();
+    render();
+  </script>
+</body>
+</html> 
